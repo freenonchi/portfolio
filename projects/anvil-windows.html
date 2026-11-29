@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvil for Windows · ff_lixo1</title>
+<meta name="description" content="A native Windows coding agent that works with almost any AI model. Built with Rust, Tauri, React and TypeScript.">
+<meta name="theme-color" content="#0b0b09">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Anvil for Windows">
+<meta property="og:description" content="A native Windows coding agent that works with almost any AI model. Built with Rust, Tauri, React and TypeScript.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b09'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' text-anchor='middle' fill='%23d1b06c'%3Eff%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body id="top" data-river="wide">
+<a class="skip" href="#post">skip to article</a>
+<canvas id="river" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a href="../index.html">[ ff_lixo1 ]</a>
+  <a href="../index.html#projects">[ &lt; projects ]</a>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="page-head">
+      <div class="frame">
+        <p class="kicker">// project · desktop app</p>
+        <h1>Anvil for Windows</h1>
+        <ul class="post-meta stack">
+          <li><b>stack:</b> Rust (Tauri 2), React, TypeScript, WebView2, ConPTY, NSIS, GitHub Actions</li>
+          <li><b>size:</b> installer is about 4.5 MB</li>
+          <li><b>status:</b> released as 0.2.0, with automatic updates</li>
+        </ul>
+        <p class="role" style="margin-top:1rem"><a href="https://github.com/freenonchi/anvil-windows/releases" rel="noopener">[ releases ]</a></p>
+      </div>
+    </div>
+
+    <article class="post" id="post">
+      <h2>summary</h2>
+      <p>A native Windows desktop coding agent. You open a project folder, describe a change in plain language, and Anvil reads the code, edits files, runs commands and tests, and keeps going until the job is done, showing you every change as a diff first. It works with almost any AI model, including cheap and free ones, because it does not depend on any vendor's special tool-calling feature.</p>
+      <p>Anvil started as a macOS app: <a href="https://github.com/heurica-labs/anvil" rel="noopener">Anvil for macOS</a> by deeeeone, who is credited inside the app. This project is my port of it to Windows. The macOS app defined the product and many of the ideas, and the Windows version is a ground-up reimplementation in Rust and TypeScript, adapted to Windows, that has since grown its own features.</p>
+
+      <h2>the problem</h2>
+      <p>AI coding agents are usually tied to one company's model and one company's way of calling tools. If you want to use a different model, a cheaper one or a local one, you are mostly out of luck. They also tend to claim a task is finished when it is not, run into a rate limit and stall, or change files in ways that are hard to undo.</p>
+      <p>Anvil is built around three ideas:</p>
+      <ol>
+        <li><b>Bring your own model.</b> Any OpenAI-compatible service, a local server, a plugin, or a service you are signed in to.</li>
+        <li><b>Never trust "done".</b> The app checks the work itself before it accepts the answer.</li>
+        <li><b>Every change is reviewable and reversible.</b></li>
+      </ol>
+
+      <h2>the loop at a glance</h2>
+      <figure class="diagram">
+<svg viewBox="0 0 780 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ad-t ad-d">
+<title id="ad-t">Anvil's agent loop and completion checks</title>
+<desc id="ad-d">1 the user describes a change. 2 Anvil builds the prompt and takes a checkpoint. 3 any chat model replies with plain-text JSON. 4 a lenient parser repairs broken or cut-off replies. 5 Anvil runs the actions after a permission check and feeds the results back to the model, which repeats until the model says it is done. 6 real checks run the project's tests or build. 7 a second opinion compares the result with the original request, and if something is missing the agent goes back to work. 8 the user reviews the diff, and every change can be undone.</desc>
+<defs>
+<marker id="ah-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="dg-ah-out"/></marker>
+<marker id="ah-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="dg-ah-in"/></marker>
+</defs>
+<rect x="20" y="30" width="200" height="60" class="dg-box"/>
+<text x="120" y="56" text-anchor="middle" class="dg-t">1 you describe a change</text>
+<text x="120" y="74" text-anchor="middle" class="dg-dim">in plain language</text>
+<rect x="290" y="30" width="200" height="60" class="dg-box"/>
+<text x="390" y="56" text-anchor="middle" class="dg-t">2 Anvil builds the prompt</text>
+<text x="390" y="74" text-anchor="middle" class="dg-dim">and takes a checkpoint</text>
+<rect x="560" y="30" width="200" height="60" class="dg-box"/>
+<text x="660" y="56" text-anchor="middle" class="dg-t">3 any chat model</text>
+<text x="660" y="74" text-anchor="middle" class="dg-dim">replies in plain-text JSON</text>
+<rect x="560" y="150" width="200" height="60" class="dg-box"/>
+<text x="660" y="176" text-anchor="middle" class="dg-t">4 lenient parser</text>
+<text x="660" y="194" text-anchor="middle" class="dg-dim">fixes broken, cut-off JSON</text>
+<rect x="290" y="150" width="200" height="60" class="dg-box"/>
+<text x="390" y="176" text-anchor="middle" class="dg-t">5 run the actions</text>
+<text x="390" y="194" text-anchor="middle" class="dg-dim">permission check first</text>
+<rect x="560" y="270" width="200" height="60" class="dg-box"/>
+<text x="660" y="296" text-anchor="middle" class="dg-t">6 real checks</text>
+<text x="660" y="314" text-anchor="middle" class="dg-dim">project tests or build</text>
+<rect x="290" y="270" width="200" height="60" class="dg-box"/>
+<text x="390" y="296" text-anchor="middle" class="dg-t">7 second opinion</text>
+<text x="390" y="314" text-anchor="middle" class="dg-dim">compare with your request</text>
+<rect x="20" y="270" width="200" height="60" class="dg-box"/>
+<text x="120" y="296" text-anchor="middle" class="dg-t">8 you review the diff</text>
+<text x="120" y="314" text-anchor="middle" class="dg-dim">every change can be undone</text>
+<line x1="224" y1="60" x2="286" y2="60" class="dg-out" marker-end="url(#ah-out)"/>
+<line x1="494" y1="60" x2="556" y2="60" class="dg-out" marker-end="url(#ah-out)"/>
+<line x1="660" y1="94" x2="660" y2="146" class="dg-out" marker-end="url(#ah-out)"/>
+<line x1="556" y1="180" x2="494" y2="180" class="dg-out" marker-end="url(#ah-out)"/>
+<line x1="390" y1="146" x2="390" y2="94" class="dg-in" marker-end="url(#ah-in)"/>
+<text x="398" y="124" class="dg-dim">results fed back</text>
+<line x1="660" y1="214" x2="660" y2="266" class="dg-out" marker-end="url(#ah-out)"/>
+<text x="668" y="244" class="dg-dim">says done</text>
+<line x1="556" y1="300" x2="494" y2="300" class="dg-out" marker-end="url(#ah-out)"/>
+<text x="525" y="292" text-anchor="middle" class="dg-dim">pass</text>
+<line x1="286" y1="300" x2="224" y2="300" class="dg-out" marker-end="url(#ah-out)"/>
+<text x="255" y="292" text-anchor="middle" class="dg-dim">ok</text>
+<line x1="390" y1="266" x2="390" y2="214" class="dg-in" marker-end="url(#ah-in)"/>
+<text x="398" y="236" class="dg-dim">gaps found,</text>
+<text x="398" y="250" class="dg-dim">back to work</text>
+</svg>
+        <figcaption>Fig 1. Tan arrows are the main path, green arrows are feedback. Steps 3 to 5 repeat until the model says it is done. Steps 6 and 7 then check the result, and if something is missing the agent goes back to work, for up to three rounds.</figcaption>
+      </figure>
+
+      <h2>how it works</h2>
+      <h3>the agent loop</h3>
+      <p>Most agents rely on a model feature called native tool calling. Anvil does not. It speaks a plain-text protocol: the model replies with a small JSON message saying what it thinks, what actions to take, and whether it is done. Anvil parses that reply (tolerating the many ways models get the formatting wrong), runs the actions, and feeds the results back. This is why it runs on almost any chat model.</p>
+      <p>Around that loop sits a lot of engineering to keep weaker models on the rails:</p>
+      <ul>
+        <li>A lenient parser that repairs broken JSON and recognises replies that were cut off mid-way, asking for a shorter resend instead of running half an action.</li>
+        <li>Watchdog timers for "no first word", "went silent" and "turn took too long", with a clear message and automatic retry.</li>
+        <li>Automatic fall-back to another model after repeated failures, and account rotation when a service hits a usage limit.</li>
+        <li>Effort that adapts to the request: quick questions get a cheap, fast answer, while features and hard bugs get full effort and a plan first.</li>
+      </ul>
+
+      <h3>checking the work</h3>
+      <ul>
+        <li><b>Real verification.</b> After editing, Anvil runs the project's own tests or build. A command that prints a failure but exits cleanly is treated as a failure, and a command chained with <code>||</code> does not count as proof.</li>
+        <li><b>A hidden second opinion.</b> Before accepting "done", a separate pass compares the diff, the checks and the answer with what you originally asked for. If something is missing it sends the agent back, up to three rounds, and says plainly when it ends unresolved.</li>
+        <li><b>A design check for UI work.</b> After building a web page, Anvil opens it in an embedded browser, screenshots it at desktop and phone size, runs automatic checks (sideways scrolling, contrast, missing labels, tiny buttons, focus styles), has a vision model score it, and feeds fixes back for up to three rounds. If a round makes the page worse, it restores the best version.</li>
+      </ul>
+
+      <h3>goal missions</h3>
+      <p><code>/goal</code> is for work you want finished without babysitting. Anvil first agrees a definition of done with itself (checks it can run: a command that must pass, a file that must exist), then works in rounds and re-checks after each one. It respects a time, step and cost budget, waits out provider outages with backoff, resumes after a restart, and by default works on its own git branch so your files stay untouched. Dangerous commands are queued for you instead of blocking it. A panel shows the phase, criteria, budget and log, and a Stop button ends it.</p>
+
+      <h3>safety and control</h3>
+      <ul>
+        <li>Four permission modes decide what asks first, and dangerous commands are always flagged.</li>
+        <li>Every request is a checkpoint that can be undone.</li>
+        <li>Secrets are stored in Windows Credential Manager, never in files.</li>
+        <li>Commands run in PowerShell, Git Bash or WSL, with a real terminal (ConPTY) built in.</li>
+      </ul>
+
+      <h3>tools the agent can use</h3>
+      <p>Reading, searching and editing files. Running and supervising commands and background processes. Fetching web pages and searching the web. Git, including isolated worktrees for parallel tasks. An embedded browser it can drive (click, type, read, screenshot, inspect network traffic and styles, audit a page). Language-server diagnostics, MCP servers, reusable skills, and sub-sessions that work in parallel and report back.</p>
+
+      <h3>long-term memory (optional)</h3>
+      <p>An opt-in feature saves long sessions, with keys and tokens stripped, as notes in a NotebookLM notebook, and lets the agent ask them back. It is off by default and is clear about sending conversation text to Google.</p>
+
+      <h2>the interface</h2>
+      <p>A React front end inside a lightweight WebView2 window: a sidebar of sessions (search, archive, nesting, unread and needs-you markers), a conversation view with diffs, a Changes panel, a built-in Preview browser, a command palette, a goal panel, and a split view for two sessions side by side. The layout adapts as the window shrinks, closing the sidebar and the Changes panel in a set order and restoring them as the window grows. Everything animates rather than snaps.</p>
+
+      <h2>engineering highlights</h2>
+      <ul>
+        <li><b>A Rust core with a thin UI.</b> The agent loop, tools, permissions, providers, sessions and updater are all Rust, and the UI only renders events the core emits. The same core also runs headless as a command-line tool for scripting and testing.</li>
+        <li><b>Providers without an API.</b> Some services offer no API, so Anvil can sign in to them directly, with support for multiple accounts and per-account cooldowns.</li>
+        <li><b>A custom updater.</b> Windows will not replace a running program, so the app copies itself into a small helper window that waits for the app to exit, runs the installer silently, relaunches Anvil and cleans up. The installer also has a hook that closes stray copies first.</li>
+        <li><b>Testing without a model.</b> A scripted fake model drives the whole agent loop in tests, so behaviours like cut-off replies, retries, the completion check and goal rounds are tested end to end without calling any real service.</li>
+        <li><b>Small and fast.</b> The installer is about 4.5 MB because it uses the Windows WebView2 runtime instead of bundling a browser.</li>
+        <li><b>A real release pipeline.</b> Pushing a tag builds the installer, signs the update, and publishes it with an update feed through GitHub Actions.</li>
+      </ul>
+
+      <h2>what I learned</h2>
+      <ul>
+        <li>Making an unreliable component reliable is mostly about assuming it will fail and checking its output, not trusting it.</li>
+        <li>Native desktop details matter: window layering, DPI, installer behaviour, a running exe that cannot be overwritten.</li>
+        <li>A good test seam is worth more than many tests. One scripted fake model made large parts of the agent testable.</li>
+        <li>Small, concrete bugs taught the most: a click that landed on the wrong element because a pane jumped on mouse-down, and a test program that stopped starting because one function reference dragged the whole window runtime into it.</li>
+      </ul>
+
+      <h2>honest status</h2>
+      <p>Released and in use, but several newer parts (the goal mission, design check, split view, NotebookLM memory) are covered by unit tests and manual checks rather than long real-world use. NotebookLM memory relies on a web interface Google can change, so it is optional and labelled as such. The installer is not code-signed, so Windows shows an "unknown publisher" warning. The source code is not public yet. Installers are on the releases page.</p>
+
+      <h2>credits</h2>
+      <p>The original Anvil is a macOS app by <a href="https://github.com/heurica-labs/anvil" rel="noopener">deeeeone</a>, credited inside the app. This Windows version is my port of it, built with Tauri, Rust, React and TypeScript.</p>
+
+      <div class="post-nav">
+        <a href="https://github.com/freenonchi/anvil-windows/releases" rel="noopener">[ releases ]</a>
+        <a href="../index.html#projects">[ back to projects ]</a>
+        <a href="#top">[ top ]</a>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <span>homemade · ff_lixo1 · <time id="year">2026</time></span>
+</footer>
+
+<script src="../js/river.js" defer></script>
+<script src="../js/smooth.js" defer></script>
+</body>
+</html>

@@ -89,6 +89,7 @@ p:last-child{margin-bottom:0}
 
 .copy{font:inherit;background:none;border:0;padding:0;color:var(--dim);cursor:pointer}
 .copy:hover{color:var(--tan)}
+.blurb{margin:0 .4rem .8rem;color:var(--dim);font-size:.88rem;line-height:1.6}
 .links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
 footer{padding:0 16px 40px;text-align:center;color:var(--dim);font-size:.85rem}
 footer span{background:var(--panel);padding:.35rem .8rem}
@@ -114,6 +115,7 @@ footer span{background:var(--panel);padding:.35rem .8rem}
 .page-head .frame{padding-top:1.8rem}
 .page-head h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.2;letter-spacing:-.01em}
 .post-meta{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:.9rem 0 0;padding:0;list-style:none;color:var(--dim);font-size:.85rem}
+.post-meta.stack{flex-direction:column;gap:.15rem}
 .post-meta b{font-weight:400;color:var(--olive)}
 article.post{
   position:relative;margin:4rem 0 14vh;background:var(--panel);
