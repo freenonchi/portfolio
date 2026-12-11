@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parallax · ff_lixo1</title>
+<meta name="description" content="A free desktop app that turns your photo folders into a 3D galaxy you fly through. Built with Rust, Tauri and Three.js.">
+<meta name="theme-color" content="#0b0b09">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Parallax">
+<meta property="og:description" content="A free desktop app that turns your photo folders into a 3D galaxy you fly through. Built with Rust, Tauri and Three.js.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b09'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' text-anchor='middle' fill='%23d1b06c'%3Eff%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body id="top" data-river="wide">
+<a class="skip" href="#post">skip to article</a>
+<canvas id="river" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a href="../index.html">[ ff_lixo1 ]</a>
+  <a href="../index.html#projects">[ &lt; projects ]</a>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="page-head">
+      <div class="frame">
+        <p class="kicker">// project · desktop app</p>
+        <h1>Parallax</h1>
+        <ul class="post-meta stack">
+          <li><b>stack:</b> Rust (Tauri 2), TypeScript, Vite, Three.js, SQLite</li>
+          <li><b>size:</b> installer is about 26 MB</li>
+          <li><b>status:</b> released as 0.1.0, free, for Windows and macOS</li>
+        </ul>
+        <p class="role" style="margin-top:1rem"><a href="https://parallax.fly" rel="noopener">[ parallax.fly ]</a></p>
+      </div>
+    </div>
+
+    <article class="post" id="post">
+      <h2>summary</h2>
+      <p>Parallax is a free desktop app that turns your own photo folders into a 3D galaxy you fly through. Every photo is a star. You steer a camera through your library, get close to a photo and it sharpens into the full-resolution image, and you choose how the whole collection arranges itself: by folder, along a timeline, as a planet, or as a spiral galaxy.</p>
+      <p>It runs entirely on your computer. It reads the folders you choose, makes its own thumbnails, and sends nothing anywhere.</p>
+
+      <h2>the idea</h2>
+      <p>A normal photo viewer shows a grid, and a grid of 20,000 photos is a wall of noise. Parallax gives the library a shape and a sense of distance: clusters, lines of time, planets, spiral arms. You find things by moving through space, the way you remember them, instead of scrolling.</p>
+
+      <h2>layouts</h2>
+      <p>Pressing Explore opens a picker with four ways to arrange the whole library.</p>
+      <ul>
+        <li><b>Zones.</b> Each folder becomes its own cluster of stars. The default, and the best way to see how your library is organised on disk.</li>
+        <li><b>Timeline.</b> Photos are laid out along one long axis by date, with day-sized disks, month and year markers, and a scrubber and keys to fast-travel through time.</li>
+        <li><b>Organize.</b> The whole library becomes one real planet (Earth, Mars, Jupiter, Saturn, Neptune, the Moon or the Sun). Photos are placed by colour to recreate its surface, with correct axial tilt and spin, rings on ringed planets, and moons that orbit and stay tidally locked.</li>
+        <li><b>Galaxy.</b> A bright bulge with spiral arms, for very large libraries.</li>
+      </ul>
+
+      <h2>flying</h2>
+      <ul>
+        <li>Free 360-degree mouse look with no pitch limit, so you can roll and look anywhere.</li>
+        <li>Eased, frame-rate independent movement, so flight feels the same at any frame rate. The camera banks gently into turns.</li>
+        <li>Depth effects for a sense of scale: distance haze, floating dust, speed streaks, a light vignette, and a focus blur that eases in when you stop and aim at something.</li>
+        <li>A compass along the top edge points to your tagged photos. Every key is rebindable.</li>
+        <li>Ambient music and sounds that are synthesised in the browser: felt and wood taps, swishes, a reverb bus and a limiter.</li>
+      </ul>
+
+      <h2>working with photos</h2>
+      <ul>
+        <li><b>Close-ups.</b> Fly near a photo and its full-resolution version streams in on demand. A cache keeps recent ones, trimmed to a 2 GB limit, least recently used first.</li>
+        <li><b>Inspect.</b> Click a photo for a large view with its EXIF details where the file has them: date, dimensions, camera, lens, exposure and location.</li>
+        <li><b>Tools.</b> View, Select (outline photos in two colours), and Capture, which saves a clean screenshot of the galaxy without any interface.</li>
+        <li><b>Index.</b> A masonry gallery for finding something precisely: search, sort, albums, favourites and multi-select. "Remove from folder" and "Delete from computer" are two clearly separate actions, and deleting asks first and sends the file to the Recycle Bin.</li>
+        <li><b>Link maps.</b> Chain photos together with lines to build your own constellations, save them as named link maps, and open them in a standalone 3D viewer.</li>
+      </ul>
+
+      <h2>privacy</h2>
+      <ul>
+        <li>It only reads folders you enabled, and skips junk directories such as <code>node_modules</code>, <code>.git</code>, caches and application bundles.</li>
+        <li>It never modifies, renames or moves your photos. Thumbnails, previews and the index live in the app's own data folder, not next to your photos.</li>
+        <li>No account, no telemetry in the app, no uploading. A map preview for GPS photos is only fetched if you turn that setting on, and it is off by default.</li>
+      </ul>
+
+      <h2>how it is built</h2>
+      <ul>
+        <li><b>Native core in Rust on Tauri 2.</b> Folder scanning, 256 px thumbnails and 1600 px previews, the SQLite index, EXIF, trash handling, capture saving and the updater.</li>
+        <li><b>A vanilla TypeScript interface.</b> No UI framework, just Vite, HTML and CSS in the system web view (WebView2 on Windows, WKWebView on Mac).</li>
+        <li><b>A custom 3D engine on Three.js.</b> Instanced billboards, texture atlases of 160 px cells so thousands of photos draw in a handful of draw calls, depth-based picking, custom shaders and a post-process focus blur.</li>
+        <li><b>Small by design.</b> The installer is about 26 MB, deliberately light compared with an Electron equivalent. A VRAM slider limits memory use on weaker graphics cards.</li>
+        <li><b>Signed updates.</b> The installed version checks for new releases and can download and install them in one click. Updates are cryptographically signed.</li>
+      </ul>
+
+      <h2>design principles</h2>
+      <p>Grounded and filmic rather than glowy: dark space, soft light, no neon. No emoji, and every icon is SVG. Every interface change animates instead of snapping. Privacy by default and offline first.</p>
+
+      <div class="post-nav">
+        <a href="https://parallax.fly" rel="noopener">[ parallax.fly ]</a>
+        <a href="../index.html#projects">[ back to projects ]</a>
+        <a href="#top">[ top ]</a>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer>
+  <span>homemade · ff_lixo1 · <time id="year">2026</time></span>
+</footer>
+
+<script src="../js/river.js" defer></script>
+<script src="../js/smooth.js" defer></script>
+</body>
+</html>
